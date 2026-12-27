@@ -1,0 +1,21 @@
+# Paper 2: Hybrid Siamese CNN + SIFT (Chen et al., Electronics 2025)
+image_size: 184             # paper's input crop size
+crop_mode: pad
+filters: [32, 64, 64, 64, 128]   # 3x3 conv + BN + ReLU + 2x2 max-pool per block
+hidden: 1024                # Dense(1024, ReLU) after the feature-map difference
+
+lr: 0.001                   # DEVIATION: optimiser/loss not given; Adam + BCE
+batch_size: 64              # pairs per step (128 images)
+pos_weight: balanced        # balanced classes via BCE weight instead of discarding impostors
+real_pair_fraction: 0.75    # share of each epoch from real-impression pairs (SD 302, Neurotech, FVC2000); rest SOCOFing
+pairs_per_epoch: 88000      # random pairs per epoch (keeps epochs ~7 min on MPS)
+max_epochs: 60              # DEVIATION: early stopping instead of 2,500 epochs
+patience: 8                 # early stopping on validation EER
+
+w_sift: 0.02                # S = w_sift * S_SIFT + (1 - w_sift) * S_CNN
+sift_ratio: 0.75            # Lowe ratio test for k-NN (k=2) matching
+sift_ransac_thresh: 5.0     # px, RANSAC reprojection threshold (features for the proposed method)
+
+device: auto
+num_workers: 4
+test_chunk: 20000           # test pairs rendered per chunk (memory)

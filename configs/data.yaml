@@ -1,0 +1,26 @@
+# Paths are relative to the repo root; image paths in split CSVs are relative to raw_root.
+raw_root: data/raw
+splits_dir: data/splits
+seed: 0
+
+image_size: 256            # network input (Paper 3 uses 256 per allowed deviation)
+paper2_crop: 184           # Paper 2 input crop
+crop_levels: [100, 70, 50, 30]   # % of print area kept for partial-print tests
+
+# Training / validation / fusion: NIST SD 302 (302d plain + 302b rolled and slap-segmented, 500 ppi),
+# split by participant, so nobody appears in two splits.
+sd302_ppi: 500
+sd302_split: {train: 0.70, val: 0.15, fusion: 0.15}   # of the 200 participants
+
+# Extra training-only sources (all their subjects go to train; val / fusion stay SD 302 only):
+use_socofing: true          # synthetic-alteration pairs
+use_neurotech: true         # Neurotechnology CrossMatch + UareU: 9 people, 2 scanners, real impressions
+train_fvc_years: [2000]     # FVC2000 DB1-3 B: 30 fingers x 8 real impressions
+
+# Test: FVC2002 / FVC2004 DB1-3 B, at every crop level. Never trained on.
+test_fvc_years: [2002, 2004]
+
+pairs:
+  neg_per_pos: 3           # 1 genuine : 3 impostors (Paper 3); Papers 1-2 reweight the classes
+  socofing_alt_alt_per_finger: 3   # altered-vs-altered genuines per finger (plus all real-vs-altered)
+  fvc_impostors: all_cross_finger  # 280 genuine + 2880 impostor pairs per DB

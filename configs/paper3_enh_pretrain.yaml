@@ -1,0 +1,28 @@
+# Paper 3: Enhancement-driven pretraining (Gavas et al., VISAPP 2024)
+image_size: 256             # allowed simplification: 256 instead of 512
+crop_mode: pad
+
+# Stage 1: U-Net degraded -> Gabor-enhanced print, L2 loss, no identity labels
+unet_depth: 5
+unet_base: 32               # channels 32-64-128-256-512; bottleneck 512 x 16 x 16
+pretrain_use_fvc: true      # FVC images used UNLABELLED for pretraining (allowed; stated in report)
+pretrain_per_seed: false    # DEVIATION: one pretrained U-Net (seed 0) shared by all stage-2 seeds
+pretrain_lr: 0.001
+pretrain_batch_size: 16
+pretrain_samples_per_epoch: 8000
+pretrain_max_epochs: 30
+pretrain_patience: 5        # early stopping on validation L2
+pretrain_val_images: 1000
+
+# Stage 2: frozen encoder -> 512-d embedding; 3-layer MLP on [u, v, |u - v|]
+head_hidden: 512
+lr: 0.001                   # DEVIATION: stage-2 loss/optimiser not named; BCE + Adam
+batch_size: 256
+max_epochs: 200
+patience: 15                # early stopping on validation EER
+pos_weight: 1.0             # pairs 1 genuine : 3 impostor, unweighted, as in the paper
+real_pair_fraction: 0.75    # share of each epoch from real-impression pairs (SD 302, Neurotech, FVC2000); rest SOCOFing
+
+device: auto
+num_workers: 4
+extract_batch_size: 64

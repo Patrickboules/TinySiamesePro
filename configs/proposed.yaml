@@ -1,0 +1,31 @@
+# Proposed method: Paper 3 U-Net encoder (frozen) + Paper 1 TinySiamese head + SIFT/RANSAC evidence (Paper 2)
+# + learned fusion trained on the fusion split.
+image_size: 256             # U-Net input size (Paper 3)
+crop_mode: pad
+unet_depth: 5               # must match the Paper 3 pretraining run whose checkpoint is reused
+unet_base: 32
+pretrain_use_fvc: true
+
+# Global matcher: TinySiamese head on the frozen, standardised 512-d encoder embedding
+distance: [sq, prod]
+pos_weight: balanced
+real_pair_fraction: 0.75
+lr: 0.001
+batch_size: 256
+max_epochs: 200
+patience: 15
+
+# Local evidence: SIFT + Lowe ratio + RANSAC on the same 256 px views.
+sift_images: raw           # raw views (selected on validation); "enhanced" (U-Net output) is the ablation
+sift_ratio: 0.75
+sift_ransac_thresh: 5.0
+enhance_batch_size: 32
+
+# Fusion: trained on the fusion split at every crop level, selected on the validation split
+crop_levels: [100, 70, 50, 30]
+fusion_models: [logreg, mlp, xgboost]
+w_fixed: 0.02               # Paper 2's fixed weight (baseline)
+
+device: auto
+num_workers: 4
+extract_batch_size: 64

@@ -1,0 +1,35 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+.python-version
+
+# Data (raw/derived data is never committed; splits are)
+data/raw/
+data/interim/
+data/enhanced/
+data/crops/
+
+# Experiments: local only (checkpoints, scores, configs); their metrics are in results/summary.csv
+experiments/
+
+.ipynb_checkpoints/
+.pytest_cache/
+.DS_Store
+
+# Pair files list NIST SD 302 file names (participant ids): keep them local, rebuild with
+# `uv run python -m src.data.splits --write`
+data/splits/
+
+# Results tables and figures are produced locally by the notebooks / Evaluator
+results/
+
+# Reports: only the presentation is published; pages, notes and sheets stay local
+reports/*
+!reports/presentation.pptx
